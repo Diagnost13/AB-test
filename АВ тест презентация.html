@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AB-тест: Результаты эксперимента</title>
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/white.min.css" />
+    <style>
+        /* ===== ОБЩЕЕ ОФОРМЛЕНИЕ ===== */
+        .reveal {
+            font-size: 18px;
+            background: #eef2f7;
+        }
+        .reveal .slides {
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.08);
+            border-radius: 8px;
+        }
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-weight: 600;
+            color: #1a2634;
+        }
+        .reveal h1 { font-size: 2.2em; margin-bottom: 0.2em; }
+        .reveal h2 { font-size: 1.8em; margin-bottom: 0.3em; }
+        .reveal h3 { font-size: 1.3em; margin-bottom: 0.2em; }
+        .reveal h4 { font-size: 1.1em; margin-bottom: 0.2em; }
+        .reveal p, .reveal li, .reveal td, .reveal th {
+            font-size: 0.85em;
+            color: #2c3e50;
+            line-height: 1.4;
+        }
+        .reveal ul, .reveal ol {
+            font-size: 0.85em;
+            line-height: 1.4;
+            padding-left: 1.2em;
+        }
+        .reveal table { font-size: 0.75em; }
+
+        /* Кнопка PDF */
+        .pdf-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: #1a5276;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+        .pdf-btn:hover { background: #154360; }
+
+        .brand {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 500;
+            background: rgba(255,255,255,0.85);
+            padding: 4px 14px;
+            border-radius: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        @media print {
+            .pdf-btn { display: none; }
+            .brand { display: none; }
+            .reveal .slides { width: 100% !important; border-radius: 0; }
+            .reveal { background: white !important; }
+            @page {
+                size: landscape;
+                margin: 0.8cm;
+            }
+        }
+
+        .accent-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #2980b9, #1abc9c);
+            width: 80%;
+            margin: 8px auto;
+            border-radius: 2px;
+        }
+        .highlight-blue { color: #2980b9; font-weight: 600; }
+        .highlight-green { color: #27ae60; font-weight: 600; }
+        .stat-box {
+            background: #f0f4f8;
+            border-radius: 8px;
+            padding: 8px 16px;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+        .effect-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            background: #e8f8f5;
+            color: #1abc9c;
+            font-weight: bold;
+        }
+        .table-wrap { overflow-x: auto; margin: 6px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 4px 8px; border: 1px solid #dce1e8; text-align: center; }
+        th { background: #e9eef3; font-weight: 600; }
+        .footnote { font-size: 0.65em; color: #95a5a6; margin-top: 6px; }
+
+        .img-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            margin: 6px 0;
+        }
+        .img-grid figure {
+            margin: 0;
+            text-align: center;
+            flex: 1 1 40%;
+            max-width: 45%;
+            min-width: 240px;
+        }
+        .img-grid img {
+            width: 100%;
+            height: auto;
+            max-height: 220px;
+            object-fit: contain;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            background: white;
+            padding: 4px;
+        }
+        .img-grid figcaption {
+            font-size: 0.75em;
+            color: #2c3e50;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        /* Boxplot + CI — теперь одинаковые размеры */
+        .boxplot-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 15px;
+            width: 100%;
+        }
+        .boxplot-grid figure {
+            flex: 1 1 40%;
+            min-width: 240px;
+            margin: 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        .boxplot-grid img {
+            width: 100%;
+            height: auto;
+            max-height: 220px;
+            object-fit: contain;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            background: white;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+        .boxplot-grid figcaption {
+            font-size: 0.75em;
+            color: #2c3e50;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+        .boxplot-grid .ci-container {
+            flex: 1 1 40%;
+            min-width: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            background: white;
+            border-radius: 8px;
+            padding: 8px;
+            border: 1px solid #dce1e8;
+            /* фиксируем высоту, чтобы совпадала с высотой изображения */
+            min-height: 220px;
+        }
+        .boxplot-grid .ci-container canvas {
+            width: 100% !important;
+            height: auto !important;
+            max-height: 220px; /* теперь такая же, как у изображения */
+            flex-shrink: 0;
+        }
+        .boxplot-grid .ci-container p {
+            margin: 5px 0 0 0;
+            font-size: 0.7em;
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 700px) {
+            .img-grid figure, .boxplot-grid figure, .boxplot-grid .ci-container {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
+            .boxplot-grid { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <button class="pdf-btn" onclick="prepareAndPrint()">📄 Сохранить как PDF</button>
+    <div class="brand">📊 AB‑Test Report</div>
+
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- Слайд 1: Титульный -->
+            <section>
+                <h1 style="color: #1a5276;">AB-тест: Влияние на выручку</h1>
+                <p style="font-size: 1.3em; color: #2c3e50;">Новый алгоритм рекомендаций</p>
+                <div class="accent-bar"></div>
+                <p><strong>Даты проведения:</strong> 01.06.2025 – 30.06.2025</p>
+                <p><strong>Платформа:</strong> Веб-приложение (десктоп + мобильная версия)</p>
+                <p style="margin-top: 20px; font-size: 0.75em; color: #7f8c8d;">Выборка: 4726 уникальных пользователей после очистки</p>
+            </section>
+
+            <!-- Слайд 2: Выводы -->
+            <section>
+                <h2 style="color: #1a5276;">📌 Ключевые выводы</h2>
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <div style="background: #e8f8f5; border-left: 6px solid #1abc9c; padding: 10px 18px; border-radius: 4px;">
+                        <p style="font-size: 1.2em; font-weight: bold; color: #1abc9c; margin: 0;">✅ Тестовый вариант значимо увеличивает выручку</p>
+                    </div>
+                    <ul style="margin-top: 10px;">
+                        <li><strong>Средняя выручка</strong> в тесте: <span class="highlight-blue">5.96</span> против <span class="highlight-blue">4.95</span> в контроле (рост <strong>+20.5%</strong>)</li>
+                        <li><strong>Размер эффекта (Cohen's d):</strong> 0.57 (средний эффект)</li>
+                        <li><strong>Статистическая значимость:</strong> p &lt; 0.001 (t-тест и Манна-Уитни)</li>
+                        <li><strong>Практическая значимость:</strong> улучшение устойчиво и не вызвано выбросами</li>
+                    </ul>
+                    <p style="margin-top: 12px; font-size: 1.0em; font-weight: bold;">Рекомендация: <span style="color: #27ae60;">внедрять тестовый вариант</span></p>
+                </div>
+            </section>
+
+            <!-- Слайд 3: Вступление -->
+            <section>
+                <h2 style="color: #1a5276;">🎯 Вступление</h2>
+                <div style="text-align: left; max-width: 800px; margin: 0 auto;">
+                    <h3 style="font-size: 1.1em;">Вопросы исследования</h3>
+                    <ul>
+                        <li>Увеличивает ли новое изменение среднюю выручку на пользователя?</li>
+                        <li>Насколько значим эффект с практической точки зрения?</li>
+                        <li>Можно ли рекомендовать внедрение изменения для всех пользователей?</li>
+                    </ul>
+                    <h3 style="font-size: 1.1em; margin-top: 10px;">Описание эксперимента</h3>
+                    <ul>
+                        <li><strong>Целевая метрика:</strong> выручка на пользователя за период.</li>
+                        <li><strong>Дизайн:</strong> случайное разделение пользователей на две группы: контроль (существующий алгоритм) и тест (новый алгоритм рекомендаций).</li>
+                        <li><strong>Длительность:</strong> 30 дней.</li>
+                        <li><strong>Объём выборки после очистки:</strong> контроль – 2379, тест – 2347 уникальных пользователей.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Слайд 4: Обоснование -->
+            <section>
+                <h2 style="color: #1a5276;">📊 Обоснование выводов</h2>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                    <div style="flex: 1; min-width: 260px; max-width: 550px;">
+                        <h4 style="font-size: 1.0em;">Описательная статистика</h4>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Показатель</th><th>Контроль</th><th>Тест</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Количество</td><td>2379</td><td>2347</td></tr>
+                                    <tr><td>Среднее</td><td>4.949</td><td><strong>5.961</strong></td></tr>
+                                    <tr><td>Медиана</td><td>4.939</td><td>5.969</td></tr>
+                                    <tr><td>Ст. откл.</td><td>1.818</td><td>1.715</td></tr>
+                                    <tr><td>Q1</td><td>3.687</td><td>4.831</td></tr>
+                                    <tr><td>Q3</td><td>6.192</td><td>7.065</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="margin-top: 6px;">
+                            <p><span class="effect-badge">Cohen's d = -0.573 (средний)</span></p>
+                            <p style="font-size: 0.8em;">t-тест: t = -19.70, p &lt; 0.001<br>Манна-Уитни: U = 1 921 515, p &lt; 0.001</p>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 8px; text-align: left; max-width: 800px; margin: 8px auto;">
+                    <p style="font-size: 0.8em; color: #2c3e50;"><strong>Интерпретация:</strong> Разница средних статистически значима и не является артефактом выборки. Выбросов практически нет (0% в контроле, 0.26% в тесте). Распределения имеют схожую форму, что подтверждает надёжность различий.</p>
+                </div>
+            </section>
+
+            <!-- Слайд 5: Плотность + Q-Q plot -->
+            <section>
+                <h2 style="color: #1a5276;">📈 Распределение выручки</h2>
+                <div class="img-grid">
+                    <figure>
+                        <img src="Figure_1.png" alt="Плотность распределения" onerror="this.alt='Файл не найден';" />
+                        <figcaption>Плотность распределения</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="Figure_2.png" alt="Q-Q plot" onerror="this.alt='Файл не найден';" />
+                        <figcaption>Q-Q plot</figcaption>
+                    </figure>
+                </div>
+                <p class="footnote">Графики показывают форму распределений и их соответствие нормальному закону.</p>
+            </section>
+
+            <!-- Слайд 6: Boxplot + доверительные интервалы (одинаковые размеры) -->
+            <section>
+                <h2 style="color: #1a5276;">📊 Boxplot и доверительные интервалы</h2>
+                <div class="boxplot-grid">
+                    <figure>
+                        <img src="Figure_3.png" alt="Boxplot" onerror="this.alt='Файл не найден';" />
+                        <figcaption>Boxplot (квартили, медиана, размах)</figcaption>
+                    </figure>
+                    <div class="ci-container">
+                        <canvas id="ciChart" width="450" height="220"></canvas>
+                        <p>95% ДИ для разницы средних: [0.91; 1.11] (в пользу теста)</p>
+                    </div>
+                </div>
+                <p class="footnote" style="margin-top: 8px;">Boxplot подтверждает смещение распределения тестовой группы вверх. Доверительные интервалы не пересекаются.</p>
+            </section>
+
+        </div><!-- .slides -->
+    </div><!-- .reveal -->
+
+    <!-- Reveal.js JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            controls: true,
+            progress: true,
+            history: true,
+            center: true,
+            transition: 'slide',
+            slideNumber: true,
+            width: 1280,
+            height: 720,
+            margin: 0.04,
+        });
+
+        // Функция рисования графика ДИ (фиксированный размер 450x220)
+        function drawCI(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const data = [
+                { label: 'Контроль', mean: 4.949, ci_low: 4.91, ci_high: 4.99 },
+                { label: 'Тест',    mean: 5.961, ci_low: 5.91, ci_high: 6.01 }
+            ];
+            const xPos = [150, 300];
+            const yMin = 4.0, yMax = 6.5;
+            const yScale = (val) => h - 35 - ((val - yMin) / (yMax - yMin)) * (h - 60);
+
+            // Оси
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(40, 20);
+            ctx.lineTo(40, h-25);
+            ctx.lineTo(w-20, h-25);
+            ctx.stroke();
+
+            ctx.fillStyle = '#333';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const val = yMin + (yMax - yMin) * (i / 5);
+                const y = yScale(val);
+                ctx.fillText(val.toFixed(1), 35, y+4);
+                ctx.beginPath();
+                ctx.moveTo(38, y);
+                ctx.lineTo(40, y);
+                ctx.stroke();
+            }
+
+            data.forEach((d, idx) => {
+                const x = xPos[idx];
+                const yMean = yScale(d.mean);
+                const yLow = yScale(d.ci_low);
+                const yHigh = yScale(d.ci_high);
+
+                ctx.strokeStyle = '#2c3e50';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x, yLow);
+                ctx.lineTo(x, yHigh);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x-7, yLow);
+                ctx.lineTo(x+7, yLow);
+                ctx.moveTo(x-7, yHigh);
+                ctx.lineTo(x+7, yHigh);
+                ctx.stroke();
+
+                ctx.fillStyle = '#2980b9';
+                ctx.beginPath();
+                ctx.arc(x, yMean, 6, 0, 2*Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#2c3e50';
+                ctx.textAlign = 'center';
+                ctx.font = '13px sans-serif';
+                ctx.fillText(d.label, x, h-6);
+                ctx.font = '11px sans-serif';
+                ctx.fillText(d.mean.toFixed(3), x, yMean - 12);
+            });
+
+            ctx.fillStyle = '#7f8c8d';
+            ctx.font = '12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Среднее с 95% ДИ', w/2, 16);
+        }
+
+        // Функция подготовки к печати
+        function prepareAndPrint() {
+            drawCI('ciChart');
+            setTimeout(() => {
+                window.print();
+            }, 200);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            drawCI('ciChart');
+        });
+
+        window.addEventListener('beforeprint', function() {
+            drawCI('ciChart');
+        });
+    </script>
+</body>
+</html>
