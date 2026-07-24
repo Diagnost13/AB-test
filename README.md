@@ -42,6 +42,3 @@
 2. Запустите скрипты по порядку:
    python scripts/01_data_cleaning.py
    python scripts/02_statistical_analysis.py
-   python scripts/03_generate_report.py
-
-  
